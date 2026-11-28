@@ -6,10 +6,10 @@
 #include <R_ext/Visibility.h>
 
 // connection.cpp
-cpp11::external_pointer<DbConnectionPtr> connection_connect(const std::string& path, const bool allow_ext, const int flags, const std::string& vfs, bool with_alt_types);
-extern "C" SEXP _RSQLite_connection_connect(SEXP path, SEXP allow_ext, SEXP flags, SEXP vfs, SEXP with_alt_types) {
+cpp11::external_pointer<DbConnectionPtr> connection_connect(const std::string& path, const bool allow_ext, const int flags, const std::string& vfs, bool with_alt_types, bool check_utf8);
+extern "C" SEXP _RSQLite_connection_connect(SEXP path, SEXP allow_ext, SEXP flags, SEXP vfs, SEXP with_alt_types, SEXP check_utf8) {
   BEGIN_CPP11
-    return cpp11::as_sexp(connection_connect(cpp11::as_cpp<cpp11::decay_t<const std::string&>>(path), cpp11::as_cpp<cpp11::decay_t<const bool>>(allow_ext), cpp11::as_cpp<cpp11::decay_t<const int>>(flags), cpp11::as_cpp<cpp11::decay_t<const std::string&>>(vfs), cpp11::as_cpp<cpp11::decay_t<bool>>(with_alt_types)));
+    return cpp11::as_sexp(connection_connect(cpp11::as_cpp<cpp11::decay_t<const std::string&>>(path), cpp11::as_cpp<cpp11::decay_t<const bool>>(allow_ext), cpp11::as_cpp<cpp11::decay_t<const int>>(flags), cpp11::as_cpp<cpp11::decay_t<const std::string&>>(vfs), cpp11::as_cpp<cpp11::decay_t<bool>>(with_alt_types), cpp11::as_cpp<cpp11::decay_t<bool>>(check_utf8)));
   END_CPP11
 }
 // connection.cpp
@@ -32,6 +32,13 @@ bool connection_in_transaction(cpp11::external_pointer<DbConnectionPtr> con_);
 extern "C" SEXP _RSQLite_connection_in_transaction(SEXP con_) {
   BEGIN_CPP11
     return cpp11::as_sexp(connection_in_transaction(cpp11::as_cpp<cpp11::decay_t<cpp11::external_pointer<DbConnectionPtr>>>(con_)));
+  END_CPP11
+}
+// connection.cpp
+int connection_limit_length(const cpp11::external_pointer<DbConnectionPtr>& con, const int n);
+extern "C" SEXP _RSQLite_connection_limit_length(SEXP con, SEXP n) {
+  BEGIN_CPP11
+    return cpp11::as_sexp(connection_limit_length(cpp11::as_cpp<cpp11::decay_t<const cpp11::external_pointer<DbConnectionPtr>&>>(con), cpp11::as_cpp<cpp11::decay_t<const int>>(n)));
   END_CPP11
 }
 // connection.cpp
@@ -131,14 +138,14 @@ extern "C" SEXP _RSQLite_result_has_completed(SEXP res) {
   END_CPP11
 }
 // result.cpp
-int result_rows_fetched(DbResult* res);
+SEXP result_rows_fetched(DbResult* res);
 extern "C" SEXP _RSQLite_result_rows_fetched(SEXP res) {
   BEGIN_CPP11
     return cpp11::as_sexp(result_rows_fetched(cpp11::as_cpp<cpp11::decay_t<DbResult*>>(res)));
   END_CPP11
 }
 // result.cpp
-int result_rows_affected(DbResult* res);
+SEXP result_rows_affected(DbResult* res);
 extern "C" SEXP _RSQLite_result_rows_affected(SEXP res) {
   BEGIN_CPP11
     return cpp11::as_sexp(result_rows_affected(cpp11::as_cpp<cpp11::decay_t<DbResult*>>(res)));
@@ -158,6 +165,22 @@ extern "C" SEXP _RSQLite_result_get_placeholder_names(SEXP res) {
     return cpp11::as_sexp(result_get_placeholder_names(cpp11::as_cpp<cpp11::decay_t<SqliteResult*>>(res)));
   END_CPP11
 }
+// result.cpp
+void result_set_rows_fetched(SqliteResult* res, double n);
+extern "C" SEXP _RSQLite_result_set_rows_fetched(SEXP res, SEXP n) {
+  BEGIN_CPP11
+    result_set_rows_fetched(cpp11::as_cpp<cpp11::decay_t<SqliteResult*>>(res), cpp11::as_cpp<cpp11::decay_t<double>>(n));
+    return R_NilValue;
+  END_CPP11
+}
+// result.cpp
+void result_set_rows_affected(SqliteResult* res, double n);
+extern "C" SEXP _RSQLite_result_set_rows_affected(SEXP res, SEXP n) {
+  BEGIN_CPP11
+    result_set_rows_affected(cpp11::as_cpp<cpp11::decay_t<SqliteResult*>>(res), cpp11::as_cpp<cpp11::decay_t<double>>(n));
+    return R_NilValue;
+  END_CPP11
+}
 // rsqlite.cpp
 cpp11::strings rsqliteVersion();
 extern "C" SEXP _RSQLite_rsqliteVersion() {
@@ -165,13 +188,35 @@ extern "C" SEXP _RSQLite_rsqliteVersion() {
     return cpp11::as_sexp(rsqliteVersion());
   END_CPP11
 }
+// rsqlite.cpp
+cpp11::doubles sqlite_heap_limits(double hard, double soft);
+extern "C" SEXP _RSQLite_sqlite_heap_limits(SEXP hard, SEXP soft) {
+  BEGIN_CPP11
+    return cpp11::as_sexp(sqlite_heap_limits(cpp11::as_cpp<cpp11::decay_t<double>>(hard), cpp11::as_cpp<cpp11::decay_t<double>>(soft)));
+  END_CPP11
+}
+// rsqlite.cpp
+double sqlite_memory_used();
+extern "C" SEXP _RSQLite_sqlite_memory_used() {
+  BEGIN_CPP11
+    return cpp11::as_sexp(sqlite_memory_used());
+  END_CPP11
+}
+// utf8.cpp
+cpp11::logicals utf8_valid(cpp11::list x);
+extern "C" SEXP _RSQLite_utf8_valid(SEXP x) {
+  BEGIN_CPP11
+    return cpp11::as_sexp(utf8_valid(cpp11::as_cpp<cpp11::decay_t<cpp11::list>>(x)));
+  END_CPP11
+}
 
 extern "C" {
 static const R_CallMethodDef CallEntries[] = {
-    {"_RSQLite_connection_connect",           (DL_FUNC) &_RSQLite_connection_connect,           5},
+    {"_RSQLite_connection_connect",           (DL_FUNC) &_RSQLite_connection_connect,           6},
     {"_RSQLite_connection_copy_database",     (DL_FUNC) &_RSQLite_connection_copy_database,     2},
     {"_RSQLite_connection_import_file",       (DL_FUNC) &_RSQLite_connection_import_file,       6},
     {"_RSQLite_connection_in_transaction",    (DL_FUNC) &_RSQLite_connection_in_transaction,    1},
+    {"_RSQLite_connection_limit_length",      (DL_FUNC) &_RSQLite_connection_limit_length,      2},
     {"_RSQLite_connection_release",           (DL_FUNC) &_RSQLite_connection_release,           1},
     {"_RSQLite_connection_valid",             (DL_FUNC) &_RSQLite_connection_valid,             1},
     {"_RSQLite_extension_load",               (DL_FUNC) &_RSQLite_extension_load,               3},
@@ -184,12 +229,17 @@ static const R_CallMethodDef CallEntries[] = {
     {"_RSQLite_result_release",               (DL_FUNC) &_RSQLite_result_release,               1},
     {"_RSQLite_result_rows_affected",         (DL_FUNC) &_RSQLite_result_rows_affected,         1},
     {"_RSQLite_result_rows_fetched",          (DL_FUNC) &_RSQLite_result_rows_fetched,          1},
+    {"_RSQLite_result_set_rows_affected",     (DL_FUNC) &_RSQLite_result_set_rows_affected,     2},
+    {"_RSQLite_result_set_rows_fetched",      (DL_FUNC) &_RSQLite_result_set_rows_fetched,      2},
     {"_RSQLite_result_valid",                 (DL_FUNC) &_RSQLite_result_valid,                 1},
     {"_RSQLite_rsqliteVersion",               (DL_FUNC) &_RSQLite_rsqliteVersion,               0},
     {"_RSQLite_set_busy_handler",             (DL_FUNC) &_RSQLite_set_busy_handler,             2},
     {"_RSQLite_sqlite_has_http_vfs",          (DL_FUNC) &_RSQLite_sqlite_has_http_vfs,          0},
+    {"_RSQLite_sqlite_heap_limits",           (DL_FUNC) &_RSQLite_sqlite_heap_limits,           2},
     {"_RSQLite_sqlite_http_stats",            (DL_FUNC) &_RSQLite_sqlite_http_stats,            0},
     {"_RSQLite_sqlite_httpvfs_compiled",      (DL_FUNC) &_RSQLite_sqlite_httpvfs_compiled,      0},
+    {"_RSQLite_sqlite_memory_used",           (DL_FUNC) &_RSQLite_sqlite_memory_used,           0},
+    {"_RSQLite_utf8_valid",                   (DL_FUNC) &_RSQLite_utf8_valid,                   1},
     {NULL, NULL, 0}
 };
 }

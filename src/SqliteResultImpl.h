@@ -30,12 +30,15 @@ private:
   // State
   bool complete_;
   bool ready_;
-  int nrows_;
-  int total_changes_start_;
+  // 64 bits: a result read in chunks can pass INT_MAX rows,
+  // and a statement can change as many
+  int64_t nrows_;
+  int64_t total_changes_start_;
   cpp11::list params_;
   int group_, groups_;
   std::vector<DATA_TYPE> types_;
   bool with_alt_types_;
+  bool check_utf8_;
 
 public:
   SqliteResultImpl(const DbConnectionPtr& conn_, const std::string& sql);
@@ -49,8 +52,11 @@ private:
 public:
   void close();
   bool complete() const;
-  int n_rows_fetched();
-  int n_rows_affected();
+  int64_t n_rows_fetched();
+  int64_t n_rows_affected();
+  // For the tests
+  void set_rows_fetched(int64_t n);
+  void set_rows_affected(int64_t n);
   void bind(const cpp11::list& params);
   cpp11::list fetch(const int n_max);
 
@@ -74,6 +80,7 @@ private:
 private:
   NORET void raise_sqlite_exception() const;
   NORET static void raise_sqlite_exception(sqlite3* conn);
+  NORET void raise_bind_exception(int j);
 };
 
 #endif  // RSQLITE_SQLITERESULTIMPL_H

@@ -23,9 +23,15 @@
 
 \S4method{dbUnloadDriver}{SQLiteDriver}(drv, ...)
 }
+\value{
+\code{dbDataType()} returns a character vector of SQL data types.
+\code{dbGetInfo()} returns a list with elements \code{driver.version} and \code{client.version}.
+\code{dbIsValid()} always returns \code{TRUE}.
+\code{dbUnloadDriver()} returns \code{TRUE}, invisibly.
+}
 \description{
-SQLiteDriver objects are created by \code{\link[=SQLite]{SQLite()}}, and used to select the
-correct method in \code{\link[DBI:dbConnect]{dbConnect()}}.
+SQLiteDriver objects are created by \code{\link[=SQLite]{SQLite()}},
+and used to select the correct method in \code{\link[DBI:dbConnect]{dbConnect()}}.
 They are a superclass of the \link[DBI:DBIDriver-class]{DBIDriver} class,
 and used purely for dispatch.
 The "Usage" section lists the class methods overridden by \pkg{RSQLite}.

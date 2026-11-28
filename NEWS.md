@@ -1,4 +1,27 @@
-<!-- NEWS.md is maintained by https://fledge.cynkra.com, contributors should not edit this file -->
+# RSQLite 3.54.1 (2026-11-28)
+
+## Breaking changes
+
+- Deprecate setting the `row.names` default via pkgconfig, and move pkgconfig to Suggests (#805). The `row.names` arguments now default to `FALSE`; a default set with `pkgconfig::set_config()` is honored with a warning only if pkgconfig is already loaded. Pass `row.names` explicitly instead.
+
+## Features
+
+- Upgrade bundled SQLite to 3.54.1 (#827, #901).
+
+- Check text read into a character column for valid UTF-8 with the new opt-in `dbConnect(check_utf8 = TRUE)` (#845, #846).
+
+## Bug fixes
+
+- Fix various protection and memory issues (#889, #890, #894, #826, #884, #879, #883, #868, #869).
+
+- Count rows in 64 bits, so that `dbGetRowCount()` and `dbGetRowsAffected()` report correct counts (as `numeric`) for very large results (#858).
+
+- Build from source on Windows with Rtools 4.2, by keeping the last occurrence of each library when deduplicating the libcurl flags (#903, #905).
+
+- Stop printing the response headers of every remote open over the HTTP VFS (#839).
+
+- Load the default extensions on HTTP VFS connections, including those opened by `sqliteRemote()` (#840, #841).
+
 
 # RSQLite 3.53.3 (2026-06-28)
 
